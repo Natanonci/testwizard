@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum JobStatus {
+  Pending
+  Assigned
+  In_Progress
+  Completed
+  Cancelled
+}
+
+model Skill {
+  id               Int               @id @default(autoincrement())
+  name             String            @unique
+  description      String?
+  createdAt        DateTime          @default(now())
+  technicianSkills TechnicianSkill[]
+  jobs             Job[]
+
+  @@map("skill")
+}
+
+model Location {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  zone        String
+  createdAt   DateTime     @default(now())
+  technicians Technician[]
+  jobs        Job[]
+
+  @@map("location")
+}
+
+model Technician {
+  id               Int               @id @default(autoincrement())
+  name             String
+  phone            String            @unique
+  available        Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  locationId       Int
+  location         Location          @relation(fields: [locationId], references: [id])
+  technicianSkills TechnicianSkill[]
+  jobs             Job[]
+
+  @@map("technician")
+}
+
+model TechnicianSkill {
+  technicianId Int        @map("technician_id")
+  skillId      Int        @map("skill_id")
+  technician   Technician @relation(fields: [technicianId], references: [id])
+  skill        Skill      @relation(fields: [skillId], references: [id])
+
+  @@id([technicianId, skillId])
+  @@map("technician_skill")
+}
+
+model Job {
+  id           Int         @id @default(autoincrement())
+  customerName String
+  description  String
+  reportedAt   DateTime    @default(now())
+  status       JobStatus   @default(Pending)
+  assignedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  skillId      Int
+  skill        Skill       @relation(fields: [skillId], references: [id])
+  locationId   Int
+  location     Location    @relation(fields: [locationId], references: [id])
+  technicianId Int?
+  technician   Technician? @relation(fields: [technicianId], references: [id])
+
+  @@map("job")
+}

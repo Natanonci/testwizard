@@ -1,0 +1,16 @@
+# Dependencies & Generated
+node_modules/
+generated/
+
+# Environment variables (ห้ามขึ้น Git เด็ดขาด)
+.env
+
+# AI Tools / IDE config (ไม่ควรติดไปใน Repo ส่งงาน)
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# OS & Logs
+.DS_Store
+*.log
